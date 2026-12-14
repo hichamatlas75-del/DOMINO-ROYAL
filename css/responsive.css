@@ -1,0 +1,74 @@
+@media (max-width: 1000px) {
+  .app-shell { width: min(100% - 40px, 900px); }
+  .main-nav { gap: 16px; }
+  .hero-panel { padding: 36px 35px 52px; }
+  .mode-grid { grid-template-columns: repeat(2,1fr); }
+  .achievement-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 700px) {
+  .app-shell { width: calc(100% - 28px); }
+  .topbar { min-height: 65px; gap: 10px; }
+  .brand-mark { width: 32px; height: 32px; padding: 6px; }
+  .brand-copy strong { font-size: 10px; }
+  .brand-copy small { font-size: 7px; }
+  .main-nav { display: none; }
+  .topbar-right { gap: 7px; }
+  .coin-pill { padding: 7px 9px; font-size: 10px; }
+  .icon-button,.avatar-button { width: 33px; height: 33px; }
+  .screen { padding: 20px 0 28px; }
+  .hero-panel { min-height: 0; display: block; padding: 26px 22px 52px; }
+  .hero-copy { max-width: 100%; }
+  .hero-copy h1 { font-size: 46px; }
+  .hero-copy p { font-size: 9px; }
+  .hero-art { position: absolute; right: -42px; bottom: 15px; width: 190px; min-height: 150px; opacity: .28; transform: scale(.72); transform-origin: center; }
+  .hero-meta { font-size: 7px; flex-wrap: wrap; }
+  .hero-footer { gap: 9px; font-size: 6px; }
+  .section-block { margin-top: 30px; }
+  .section-heading h2 { font-size: 24px; }
+  .mode-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .mode-card { min-height: 164px; padding: 14px 12px; }
+  .mode-card strong { font-size: 17px; }
+  .mode-card small { font-size: 9px; }
+  .mode-icon { width: 30px; height: 30px; margin-bottom: 10px; }
+  .home-bottom-grid { grid-template-columns: 1fr; }
+  .daily-card { flex-wrap: wrap; padding: 15px; gap: 12px; }
+  .daily-card .button { margin-left: auto; }
+  .page-heading h1 { font-size: 42px; }
+  .profile-hero { flex-wrap: wrap; padding: 17px; }
+  .profile-avatar { width: 60px; height: 60px; font-size: 28px; }
+  .profile-details { min-width: calc(100% - 85px); }
+  .profile-hero > .button { width: 100%; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .stat-card { padding: 13px; }
+  .stat-card strong { font-size: 25px; }
+  .achievement-grid { grid-template-columns: repeat(2,1fr); }
+  .shop-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .shop-preview { height: 100px; }
+  .shop-item-copy { padding: 11px; }
+  .shop-item-copy strong { font-size: 15px; }
+  .rules-grid { grid-template-columns: 1fr; }
+  .app-footer { min-height: 48px; font-size: 7px; letter-spacing: .1em; }
+  .history-row { gap: 8px; }
+  .history-row strong { font-size: 10px; }
+  .settings-panel { padding: 4px 14px; }
+}
+@media (max-width: 390px) {
+  .app-shell { width: calc(100% - 20px); }
+  .hero-copy h1 { font-size: 40px; }
+  .hero-actions .button { padding: 0 12px; font-size: 9px; }
+  .mode-card { min-height: 158px; }
+  .mode-card strong { font-size: 15px; }
+  .daily-card .button { width: 100%; }
+  .game-meta { font-size: 8px; }
+  .game-status-strip { align-items: flex-start; flex-direction: column; }
+  .game-toolbar { grid-template-columns: auto 1fr auto; }
+  .game-title { gap: 5px; font-size: 8px; letter-spacing: .1em; }
+  .game-title small { padding-left: 5px; }
+  .domino { width: 53px; height: 29px; }
+  .seat { min-width: 76px; max-width: 91px; }
+}
+[dir="rtl"] .hero-copy, [dir="rtl"] .mode-card, [dir="rtl"] .page-heading, [dir="rtl"] .rules-card { text-align: right; }
+[dir="rtl"] .eyebrow { flex-direction: row-reverse; }
+[dir="rtl"] .back-button { flex-direction: row-reverse; }
+[dir="rtl"] .text-button { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .move-buttons { justify-content: flex-start; }

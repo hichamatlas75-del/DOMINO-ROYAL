@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "DOMINO ROYAL — The Moroccan Domino Experience",
+  "short_name": "Domino Royal",
+  "description": "Un jeu de dominos premium, stratégique et jouable hors connexion.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071c18",
+  "theme_color": "#082e27",
+  "lang": "fr",
+  "icons": [
+    { "src": "./assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

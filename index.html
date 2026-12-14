@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#082e27">
+  <meta name="description" content="DOMINO ROYAL — The Moroccan Domino Experience. Un jeu de dominos premium, stratégique et jouable hors connexion.">
+  <title>DOMINO ROYAL — HICHAM JEUX</title>
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/reset.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/game-table.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand-lockup" data-action="home" aria-label="DOMINO ROYAL accueil">
+        <span class="brand-mark"><span class="mark-dot"></span><span class="mark-dot"></span><span class="mark-dot"></span><span class="mark-dot"></span></span>
+        <span class="brand-copy"><strong data-i18n="brand">DOMINO ROYAL</strong><small>HICHAM JEUX</small></span>
+      </button>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-link active" data-action="home" data-i18n="play">Jouer</button>
+        <button class="nav-link" data-action="profile" data-i18n="profile">Profil</button>
+        <button class="nav-link" data-action="stats" data-i18n="statistics">Statistiques</button>
+        <button class="nav-link" data-action="shop" data-i18n="royalShop">Boutique royale</button>
+      </nav>
+      <div class="topbar-right">
+        <div class="coin-pill"><span class="coin-glyph">✦</span><span id="header-coins">250</span></div>
+        <button class="icon-button" data-action="settings" aria-label="Paramètres">⚙</button>
+        <button class="avatar-button" data-action="profile" id="header-avatar">👑</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section class="screen active" id="screen-home">
+        <section class="hero-panel">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> THE MOROCCAN DOMINO EXPERIENCE</div>
+            <h1>Le jeu se joue<br><em>avec stratégie.</em></h1>
+            <p data-i18n="tagline">THE MOROCCAN DOMINO EXPERIENCE</p>
+            <div class="hero-actions">
+              <button class="button button-gold button-large" data-action="start-mode" data-mode="duel"><span>▶</span> <span data-i18n="quickGame">Partie rapide</span></button>
+              <button class="button button-outline button-large" data-action="rules"><span>ⓘ</span> <span data-i18n="howToPlay">Règles du jeu</span></button>
+            </div>
+            <div class="hero-meta"><span class="status-dot"></span> 100% JOUABLE HORS CONNEXION <span class="meta-divider">/</span> DOUBLE-SIX</div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-glow"></div>
+            <div class="hero-tile hero-tile-back"><span class="domino-half"><i class="pip p1"></i><i class="pip p5"></i><i class="pip p9"></i></span><span class="domino-half"><i class="pip p1"></i><i class="pip p3"></i><i class="pip p5"></i><i class="pip p7"></i><i class="pip p9"></i></span></div>
+            <div class="hero-tile hero-tile-front"><span class="domino-half"><i class="pip p1"></i><i class="pip p3"></i><i class="pip p5"></i><i class="pip p7"></i><i class="pip p9"></i></span><span class="domino-half"><i class="pip p2"></i><i class="pip p4"></i><i class="pip p6"></i><i class="pip p8"></i></span></div>
+            <div class="hero-stamp">ROYAL<br><b>06</b></div>
+            <div class="hero-ornament ornament-a"></div><div class="hero-ornament ornament-b"></div>
+          </div>
+          <div class="hero-footer"><span>STRATEGY</span><span>◆</span><span>INTELLIGENCE</span><span>◆</span><span>TRADITION</span></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading"><div><div class="eyebrow">CHOISISSEZ VOTRE EXPÉRIENCE</div><h2 data-i18n="selectMode">Choisissez votre partie</h2></div><span class="section-count">06 MODES</span></div>
+          <div class="mode-grid">
+            <button class="mode-card mode-featured" data-action="start-mode" data-mode="duel"><span class="mode-icon">♟</span><span class="mode-label">01 / DUEL</span><strong data-i18n="duel">Duel royal</strong><small data-i18n="duelDesc">Un face-à-face contre une intelligence artificielle.</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" data-action="start-mode" data-mode="team"><span class="mode-icon">♜</span><span class="mode-label">02 / TEAM PLAY</span><strong data-i18n="teamMode">Équipe 2 contre 2</strong><small data-i18n="teamDesc">Formez une équipe avec votre partenaire IA.</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" data-action="start-mode" data-mode="tournament"><span class="mode-icon">♛</span><span class="mode-label">03 / COMPETITION</span><strong data-i18n="tournament">Tournoi</strong><small data-i18n="tournamentDesc">Enchaînez trois rencontres et remportez le trophée.</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" data-action="start-mode" data-mode="survival"><span class="mode-icon">◈</span><span class="mode-label">04 / ENDURANCE</span><strong data-i18n="survival">Survie</strong><small data-i18n="survivalDesc">Combien de manches pouvez-vous gagner ?</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" data-action="start-mode" data-mode="passplay"><span class="mode-icon">⇄</span><span class="mode-label">05 / LOCAL</span><strong data-i18n="passPlay">Pass & Play</strong><small data-i18n="passPlayDesc">Jouez à plusieurs sur le même appareil.</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card mode-locked" data-action="online-info"><span class="mode-icon">◎</span><span class="mode-label">06 / CONNECTED</span><strong>Online Arena</strong><small>Le multijoueur en ligne sera disponible dans une future version.</small><span class="mode-badge">Bientôt</span></button>
+          </div>
+        </section>
+
+        <section class="home-bottom-grid">
+          <article class="daily-card"><div class="daily-icon">✦</div><div><div class="eyebrow" data-i18n="daily">Défi du jour</div><h3>La maîtrise du double</h3><p data-i18n="dailyDesc">Un objectif de jeu pour aujourd’hui.</p><div class="daily-progress"><span id="daily-progress-bar"></span></div><small id="daily-progress-text">0 / 1 partie terminée</small></div><button class="button button-outline" data-action="start-mode" data-mode="duel">JOUER ↗</button></article>
+          <article class="player-mini-card"><div class="mini-avatar" id="home-avatar">👑</div><div class="mini-player-copy"><small>ROYAL PROFILE</small><strong id="home-player-name">Joueur Royal</strong><span><b id="home-level">Niveau 1</b> <span class="muted">·</span> <span id="home-xp">0 XP</span></span></div><button class="text-button" data-action="profile">↗</button></article>
+        </section>
+      </section>
+
+      <!-- GAME -->
+      <section class="screen" id="screen-game">
+        <div class="game-toolbar">
+          <button class="back-button" data-action="home">← <span data-i18n="backHome">Accueil</span></button>
+          <div class="game-title"><span class="live-dot"></span><span id="game-mode-title">ROYAL DUEL</span><small id="game-round-label">MANCHE 1</small></div>
+          <div class="game-toolbar-actions"><button class="icon-button" data-action="rules" aria-label="Règles">ⓘ</button><button class="icon-button" data-action="quit-game" aria-label="Quitter">✕</button></div>
+        </div>
+        <div class="game-status-strip"><div class="status-message" id="game-status-message">À vous de jouer</div><div class="game-meta"><span id="boneyard-count">14 dans la pioche</span><span class="meta-divider">·</span><span id="target-score-label">Objectif : 100</span></div></div>
+        <div class="arena" id="arena">
+          <div class="seat seat-north" id="seat-2"></div>
+          <div class="seat seat-west" id="seat-1"></div>
+          <div class="seat seat-east" id="seat-3"></div>
+          <div class="seat seat-south" id="seat-0"></div>
+          <div class="table-surface">
+            <div class="table-ornament table-ornament-left"></div><div class="table-ornament table-ornament-right"></div>
+            <div class="board-label"><span data-i18n="board">Plateau</span><span class="board-line"></span><span id="board-piece-count">0 DOMINOS</span></div>
+            <div class="board-endpoints"><span class="endpoint" id="left-end">—</span><span class="board-chain" id="board-chain"><div class="empty-board"><span class="empty-board-icon">✦</span><strong>LA TABLE ROYALE</strong><small>Le premier domino ouvre la partie</small></div></span><span class="endpoint" id="right-end">—</span></div>
+            <div class="table-center-mark">DR</div>
+          </div>
+        </div>
+        <div class="game-control-panel">
+          <div class="hand-heading"><div><span class="eyebrow" data-i18n="yourHand">Votre main</span><strong id="hand-player-name">Vous</strong></div><span id="hand-count" class="hand-count">7 PIÈCES</span></div>
+          <div class="hand-list" id="player-hand" aria-label="Votre main de dominos"></div>
+          <div class="move-controls">
+            <div class="selected-info" id="selected-info"><span class="selected-dot"></span><span data-i18n="selectedTile">Domino sélectionné</span><b id="selected-tile-label">—</b></div>
+            <div class="move-buttons" id="move-buttons"><span class="move-hint" id="move-hint">Sélectionnez un domino</span></div>
+          </div>
+        </div>
+        <div class="game-footer-note"><span class="status-dot"></span><span data-i18n="privacy">Les mains des adversaires restent cachées. L’IA ne consulte que les informations publiques et sa propre main.</span></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="screen content-screen" id="screen-profile">
+        <div class="page-heading"><button class="back-button" data-action="home">← <span data-i18n="backHome">Accueil</span></button><div class="eyebrow">ROYAL IDENTITY</div><h1 data-i18n="profile">Profil</h1></div>
+        <div class="profile-hero panel"><div class="profile-avatar" id="profile-avatar">👑</div><div class="profile-details"><span class="eyebrow">DOMINO ROYAL MEMBER</span><h2 id="profile-name">Joueur Royal</h2><p><span data-i18n="level">Niveau</span> <b id="profile-level">1</b> <span class="muted">·</span> <b id="profile-xp">0 XP</b></p><div class="xp-track"><span id="profile-xp-bar"></span></div></div><button class="button button-outline" data-action="edit-name" data-i18n="editName">Modifier le pseudonyme</button></div>
+        <div class="stats-grid" id="profile-stats"></div>
+        <div class="section-heading compact-heading"><div><div class="eyebrow">COLLECTION</div><h2 data-i18n="achievements">Succès</h2></div></div><div class="achievement-grid" id="achievement-grid"></div>
+      </section>
+
+      <!-- STATS -->
+      <section class="screen content-screen" id="screen-stats">
+        <div class="page-heading"><button class="back-button" data-action="home">← <span data-i18n="backHome">Accueil</span></button><div class="eyebrow">PERFORMANCE ANALYTICS</div><h1 data-i18n="statistics">Statistiques</h1></div>
+        <div class="stats-grid stats-grid-wide" id="stats-overview"></div>
+        <div class="panel history-panel"><div class="section-heading compact-heading"><div><div class="eyebrow">MATCH LOG</div><h2 data-i18n="history">Historique</h2></div></div><div id="history-list" class="history-list"></div></div>
+      </section>
+
+      <!-- SHOP -->
+      <section class="screen content-screen" id="screen-shop">
+        <div class="page-heading"><button class="back-button" data-action="home">← <span data-i18n="backHome">Accueil</span></button><div class="eyebrow">THE ROYAL COLLECTION</div><h1 data-i18n="royalShop">Boutique royale</h1><p data-i18n="shopIntro">Personnalisez votre table et vos dominos avec vos Royal Coins.</p></div>
+        <div class="shop-balance"><span>✦</span><b id="shop-coins">250</b><small data-i18n="coins">Royal Coins</small></div>
+        <div class="shop-grid" id="shop-grid"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="screen content-screen" id="screen-settings">
+        <div class="page-heading"><button class="back-button" data-action="home">← <span data-i18n="backHome">Accueil</span></button><div class="eyebrow">PREFERENCES</div><h1 data-i18n="settings">Paramètres</h1></div>
+        <div class="panel settings-panel">
+          <label class="setting-row"><span><strong data-i18n="language">Langue</strong><small>Français / English / العربية</small></span><select id="setting-language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></label>
+          <label class="setting-row"><span><strong data-i18n="sound">Effets sonores</strong><small>Ambiance et effets de jeu</small></span><input type="checkbox" id="setting-sound" class="switch-input"></label>
+          <label class="setting-row"><span><strong data-i18n="animations">Animations</strong><small>Transitions et mouvements du plateau</small></span><input type="checkbox" id="setting-animations" class="switch-input"></label>
+          <div class="settings-footer"><span data-i18n="appVersion">Version 1.0.0</span><button class="button button-gold" data-action="save-settings" data-i18n="save">Enregistrer</button></div>
+        </div>
+      </section>
+
+      <!-- RULES -->
+      <section class="screen content-screen" id="screen-rules">
+        <div class="page-heading"><button class="back-button" data-action="home">← <span data-i18n="backHome">Accueil</span></button><div class="eyebrow">THE ROYAL PLAYBOOK</div><h1 data-i18n="rulesTitle">Comment jouer</h1></div>
+        <div class="rules-grid"><article class="panel rules-card"><span class="rules-number">01</span><h2>Le Double-Six</h2><p>Le jeu comprend 28 dominos uniques, de 0–0 à 6–6. Chaque pièce possède deux extrémités et un total de points.</p></article><article class="panel rules-card"><span class="rules-number">02</span><h2>Le déroulement</h2><p data-i18n="rulesText">Posez une pièce en faisant correspondre l’une de ses valeurs à une extrémité de la chaîne.</p></article><article class="panel rules-card"><span class="rules-number">03</span><h2>Le départ</h2><p data-i18n="openingRuleText">Le plus grand double distribué commence.</p></article><article class="panel rules-card"><span class="rules-number">04</span><h2>La partie bloquée</h2><p data-i18n="blockedRuleText">Si tous les joueurs passent successivement, la manche est bloquée.</p></article></div>
+        <div class="panel rules-note"><span>✦</span><p>Les variantes de règles peuvent différer selon les habitudes régionales. DOMINO ROYAL propose une configuration de référence modifiable avant chaque partie.</p></div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>DOMINO ROYAL <b>•</b> HICHAM JEUX</span><span>CRAFTED FOR STRATEGISTS</span><span>V1.0.0</span></footer>
+  </div>
+
+  <!-- MODAL LAYER -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-action="close-modal" aria-label="Fermer">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

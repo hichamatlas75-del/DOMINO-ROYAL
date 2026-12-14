@@ -1,0 +1,28 @@
+.app-shell { position: relative; z-index: 1; width: min(1440px, calc(100% - 72px)); margin: 0 auto; }
+.ambient { position: fixed; z-index: 0; pointer-events: none; border-radius: 50%; filter: blur(90px); opacity: .13; }
+.ambient-one { width: 420px; height: 420px; top: 12%; left: -260px; background: #1e8c66; }
+.ambient-two { width: 380px; height: 380px; right: -240px; top: 60%; background: #a77e34; opacity: .08; }
+.topbar { min-height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line-soft); gap: 28px; }
+.brand-lockup { display: inline-flex; align-items: center; gap: 12px; border: 0; padding: 0; background: transparent; text-align: left; }
+.brand-mark { width: 38px; height: 38px; padding: 7px; display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; border: 1px solid rgba(222,194,132,.62); border-radius: 11px; transform: rotate(-7deg); }
+.mark-dot { width: 100%; height: 100%; background: var(--gold); border-radius: 50%; box-shadow: inset 0 1px 2px rgba(255,255,255,.55); }
+.brand-copy { display: grid; gap: 2px; }
+.brand-copy strong { font-size: 13px; letter-spacing: .17em; font-weight: 800; }
+.brand-copy small { color: var(--gold); font-size: 8px; letter-spacing: .28em; }
+.main-nav { height: 82px; display: flex; align-items: center; gap: 30px; }
+.nav-link { position: relative; height: 100%; padding: 0 2px; border: 0; background: transparent; color: #9eafa7; font-size: 12px; letter-spacing: .03em; transition: color .2s; }
+.nav-link:hover, .nav-link.active { color: var(--ivory); }
+.nav-link.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 12px rgba(198,161,91,.45); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.coin-pill { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid rgba(198,161,91,.27); border-radius: 999px; background: rgba(198,161,91,.07); font-size: 12px; font-weight: 700; }
+.coin-glyph { color: var(--gold-light); }
+main { min-height: calc(100vh - 145px); }
+.screen { display: none; padding: 34px 0 42px; animation: screen-in .35s ease both; }
+.screen.active { display: block; }
+.app-footer { display: flex; align-items: center; justify-content: space-between; min-height: 62px; border-top: 1px solid var(--line-soft); color: #72847b; font-size: 9px; letter-spacing: .16em; }
+.app-footer b { color: var(--gold); padding: 0 5px; }
+.content-screen { max-width: 1160px; margin: 0 auto; }
+.page-heading { margin-bottom: 26px; }
+.page-heading h1 { margin: 10px 0 5px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 5vw, 58px); font-weight: 400; letter-spacing: -.04em; }
+.page-heading p { color: var(--muted); font-size: 13px; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
