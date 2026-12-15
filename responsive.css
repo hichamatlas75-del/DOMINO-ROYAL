@@ -1,0 +1,175 @@
+@media (max-width: 1000px) {
+  .app-shell { width: min(100% - 40px, 900px); }
+  .main-nav { gap: 16px; }
+  .hero-panel { padding: 36px 35px 52px; }
+  .mode-grid { grid-template-columns: repeat(2,1fr); }
+  .achievement-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 700px) {
+  .app-shell { width: calc(100% - 28px); }
+  .topbar { min-height: 65px; gap: 10px; }
+  .brand-mark { width: 32px; height: 32px; padding: 6px; }
+  .brand-copy strong { font-size: 10px; }
+  .brand-copy small { font-size: 7px; }
+  .main-nav { display: none; }
+  .topbar-right { gap: 7px; }
+  .coin-pill { padding: 7px 9px; font-size: 10px; }
+  .icon-button,.avatar-button { width: 33px; height: 33px; }
+  .screen { padding: 20px 0 28px; }
+  .hero-panel { min-height: 0; display: block; padding: 26px 22px 52px; }
+  .hero-copy { max-width: 100%; }
+  .hero-copy h1 { font-size: 46px; }
+  .hero-copy p { font-size: 9px; }
+  .hero-art { position: absolute; right: -42px; bottom: 15px; width: 190px; min-height: 150px; opacity: .28; transform: scale(.72); transform-origin: center; }
+  .hero-meta { font-size: 7px; flex-wrap: wrap; }
+  .hero-footer { gap: 9px; font-size: 6px; }
+  .section-block { margin-top: 30px; }
+  .section-heading h2 { font-size: 24px; }
+  .mode-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .mode-card { min-height: 164px; padding: 14px 12px; }
+  .mode-card strong { font-size: 17px; }
+  .mode-card small { font-size: 9px; }
+  .mode-icon { width: 30px; height: 30px; margin-bottom: 10px; }
+  .home-bottom-grid { grid-template-columns: 1fr; }
+  .daily-card { flex-wrap: wrap; padding: 15px; gap: 12px; }
+  .daily-card .button { margin-left: auto; }
+  .page-heading h1 { font-size: 42px; }
+  .profile-hero { flex-wrap: wrap; padding: 17px; }
+  .profile-avatar { width: 60px; height: 60px; font-size: 28px; }
+  .profile-details { min-width: calc(100% - 85px); }
+  .profile-hero > .button { width: 100%; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .stat-card { padding: 13px; }
+  .stat-card strong { font-size: 25px; }
+  .achievement-grid { grid-template-columns: repeat(2,1fr); }
+  .shop-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .shop-preview { height: 100px; }
+  .shop-item-copy { padding: 11px; }
+  .shop-item-copy strong { font-size: 15px; }
+  .rules-grid { grid-template-columns: 1fr; }
+  .app-footer { min-height: 48px; font-size: 7px; letter-spacing: .1em; }
+  .history-row { gap: 8px; }
+  .history-row strong { font-size: 10px; }
+  .settings-panel { padding: 4px 14px; }
+}
+@media (max-width: 390px) {
+  .app-shell { width: calc(100% - 20px); }
+  .hero-copy h1 { font-size: 40px; }
+  .hero-actions .button { padding: 0 12px; font-size: 9px; }
+  .mode-card { min-height: 158px; }
+  .mode-card strong { font-size: 15px; }
+  .daily-card .button { width: 100%; }
+  .game-meta { font-size: 8px; }
+  .game-status-strip { align-items: flex-start; flex-direction: column; }
+  .game-toolbar { grid-template-columns: auto 1fr auto; }
+  .game-title { gap: 5px; font-size: 8px; letter-spacing: .1em; }
+  .game-title small { padding-left: 5px; }
+  .domino { width: 53px; height: 29px; }
+  .seat { min-width: 76px; max-width: 91px; }
+}
+[dir="rtl"] .hero-copy, [dir="rtl"] .mode-card, [dir="rtl"] .page-heading, [dir="rtl"] .rules-card { text-align: right; }
+[dir="rtl"] .eyebrow { flex-direction: row-reverse; }
+[dir="rtl"] .back-button { flex-direction: row-reverse; }
+[dir="rtl"] .text-button { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .move-buttons { justify-content: flex-start; }
+
+/* ==========================================================================
+   DOMINO ROYAL V1.1 — MOBILE TABLE & FULL DOMINO VISIBILITY
+   ========================================================================= */
+@media (max-width: 760px) {
+  .app-shell { width: calc(100% - 18px); }
+  #screen-game { padding-top: 10px; padding-bottom: 18px; }
+  .game-toolbar { grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; }
+  .game-toolbar .back-button { font-size: 10px; }
+  .game-title { min-width: 0; gap: 5px; font-size: 8px; letter-spacing: .1em; white-space: nowrap; }
+  .game-title small { padding-left: 5px; font-size: 7px; }
+  .game-toolbar-actions { gap: 5px; }
+  .game-toolbar-actions .icon-button { width: 34px; height: 34px; }
+  .game-status-strip { margin: 9px 0 8px; padding: 9px 11px; gap: 6px; }
+  .status-message { font-size: 10px; }
+  .game-meta { font-size: 8px; }
+  .arena {
+    min-height: 0;
+    padding: 43px 3px 42px;
+    border-radius: 18px;
+    overflow: visible;
+  }
+  .table-surface {
+    width: 100%;
+    min-height: 230px;
+    padding: 13px 9px 15px;
+    border-width: 5px;
+    border-radius: 17px;
+    overflow: visible;
+  }
+  .table-surface::before { inset: 5px; }
+  .board-label { gap: 6px; font-size: 8px; letter-spacing: .13em; }
+  .board-label span:last-child { font-size: 7px; white-space: nowrap; }
+  .board-endpoints {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 0;
+    margin-top: 7px;
+  }
+  .endpoint {
+    width: 24px;
+    height: 24px;
+    flex: initial;
+    justify-self: start;
+    font-size: 11px;
+  }
+  .endpoint:last-child { justify-self: end; }
+  .board-chain {
+    grid-column: 1 / -1;
+    --board-gap: 5px;
+    padding: 9px 0 10px;
+    gap: var(--board-gap);
+  }
+  .board-row { gap: var(--board-gap); }
+  .domino.board-domino {
+    width: clamp(54px, 16.2vw, 66px);
+    height: clamp(31px, 9.5vw, 38px);
+    padding: 2px;
+    border-radius: 5px;
+  }
+  .domino.board-domino .domino-half { padding: 1px 3px; }
+  .domino.board-domino .pip { width: clamp(4px, 1.25vw, 5px); height: clamp(4px, 1.25vw, 5px); }
+  .seat { min-width: 84px; max-width: 112px; padding: 5px 7px; }
+  .seat-north { top: 7px; }
+  .seat-south { bottom: 7px; }
+  .seat-west { left: 3px; }
+  .seat-east { right: 3px; }
+  .seat-avatar { width: 23px; height: 23px; flex-basis: 23px; }
+  .game-control-panel { margin-top: 9px; padding: 14px 13px 12px; }
+  .hand-heading { margin-bottom: 8px; }
+  .hand-list { min-height: 70px; justify-content: center; gap: 9px; padding: 9px 0 12px; }
+  .hand-list .domino { width: clamp(61px, 18vw, 70px); height: clamp(35px, 10vw, 40px); }
+  .hand-list .pip { width: 5px; height: 5px; }
+  .move-controls { padding-top: 10px; gap: 9px; }
+  .move-buttons .button { min-height: 40px; font-size: 10px; }
+  .game-footer-note { margin-top: 8px; font-size: 8px; line-height: 1.45; }
+}
+
+@media (max-width: 390px) {
+  .app-shell { width: calc(100% - 14px); }
+  .arena { padding-left: 2px; padding-right: 2px; }
+  .table-surface { padding-left: 7px; padding-right: 7px; }
+  .domino.board-domino { width: clamp(51px, 15.5vw, 60px); height: 33px; }
+  .domino.board-domino .pip { width: 4px; height: 4px; }
+  .seat { min-width: 78px; max-width: 100px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
+  #screen-game { padding-top: 6px; }
+  .game-status-strip { margin: 5px 0; padding: 6px 9px; }
+  .arena { padding: 36px 48px; }
+  .table-surface { min-height: 170px; }
+  .board-chain { --board-gap: 4px; }
+  .domino.board-domino { width: 58px; height: 32px; }
+  .seat-north { top: 3px; }
+  .seat-south { bottom: 3px; }
+  .game-control-panel { padding: 9px 12px; }
+  .hand-list { min-height: 52px; padding: 5px 0 8px; }
+}

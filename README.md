@@ -1,10 +1,19 @@
 # DOMINO ROYAL — The Moroccan Domino Experience
 
-**Édition :** 1.0.0  
+**Édition :** 1.1.0  
 **Éditeur :** HICHAM JEUX  
 **Type :** jeu de dominos Double-Six, application web progressive (PWA)
 
 DOMINO ROYAL est un jeu autonome en HTML, CSS et JavaScript. Il propose une expérience Double-Six solo et locale, avec intelligence artificielle, mode individuel, équipes 2 contre 2, tournoi local, survie, Pass & Play, progression, statistiques, boutique cosmétique et interface trilingue.
+
+## Nouveautés V1.1 — affichage mobile
+
+- Plateau pleine largeur sur smartphone.
+- Chaîne complète répartie automatiquement en rangées en serpentin : les rangées alternent gauche-droite / droite-gauche pour conserver la continuité visuelle.
+- Dominos du plateau agrandis et points plus lisibles.
+- Main du joueur adaptée aux écrans étroits avec retour à la ligne.
+- Recalcul de la disposition lors du redimensionnement et du changement d’orientation.
+- Cache PWA versionné en 1.1.0 pour forcer le renouvellement des ressources.
 
 ## Démarrer le jeu
 
