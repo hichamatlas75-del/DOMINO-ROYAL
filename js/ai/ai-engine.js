@@ -42,6 +42,15 @@ function isPartnerPass(view, value) {
   });
 }
 
+function isOpponentPass(view, value) {
+  const team = view.player.team;
+  return view.publicPlayers.some((other) => {
+    if (other.id === view.player.id) return false;
+    if (team !== null && team !== undefined && other.team === team) return false;
+    return (view.passedValuesByPlayer[other.id] || []).includes(value);
+  });
+}
+
 /**
  * Chooses a move from a restricted public observation, never from the full game state.
  * The returned move is always selected from the legal move list.
@@ -53,7 +62,6 @@ export function chooseAIMove(view, difficulty = 'intermediate', rng = Math.rando
   if (view.openingPending) return legalMoves[0];
 
   const level = ['beginner', 'intermediate', 'expert'].includes(difficulty) ? difficulty : 'intermediate';
-  const counts = countValues(hand);
   const ends = getEndpoints(view.board);
 
   const ranked = legalMoves.map((move) => {
@@ -68,10 +76,10 @@ export function chooseAIMove(view, difficulty = 'intermediate', rng = Math.rando
     const endpointControl = remainingCounts[newEnd] * (level === 'expert' ? 3.4 : 1.5);
     const ownFlexibility = remaining.filter((candidate) => candidate.a === newEnd || candidate.b === newEnd).length * 1.2;
     const partnerPassPenalty = isPartnerPass(view, newEnd) ? (level === 'expert' ? 7 : 2) : 0;
-    const publicPassPenalty = view.publicPlayers.some((other) => (view.passedValuesByPlayer[other.id] || []).includes(newEnd)) ? 0.35 : 0;
+    const opponentPassBonus = isOpponentPass(view, newEnd) ? (level === 'expert' ? 4.5 : level === 'intermediate' ? 1.8 : 0.3) : 0;
     const endSpread = ends ? Math.abs(ends.left - ends.right) * (level === 'expert' ? 0.12 : 0.03) : 0;
     const flexibilityPenalty = remainingPips * (level === 'expert' ? 0.035 : 0.01);
-    const score = highPipReward + endpointControl + ownFlexibility + doublePenalty - partnerPassPenalty - publicPassPenalty - endSpread - flexibilityPenalty + rng() * DIFFICULTY_NOISE[level];
+    const score = highPipReward + endpointControl + ownFlexibility + doublePenalty + opponentPassBonus - partnerPassPenalty - endSpread - flexibilityPenalty + rng() * DIFFICULTY_NOISE[level];
     return { move, score };
   });
   ranked.sort((a, b) => b.score - a.score);

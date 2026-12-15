@@ -17,7 +17,7 @@ export function defaultProfile() {
     currentWinStreak: 0,
     totalTilesPlayed: 0,
     favoriteMode: 'duel',
-    inventory: ['table-emerald', 'tiles-ivory'],
+    inventory: ['table-emerald', 'tiles-ivory', 'avatar-crown'],
     equipped: { table: 'table-emerald', tiles: 'tiles-ivory', avatar: 'avatar-crown' },
     achievements: [],
     history: [],
@@ -34,12 +34,24 @@ function parseOrFallback(raw, fallback) {
   }
 }
 
+function normalizeProfile(fallback, raw) {
+  const inventory = [...new Set([...fallback.inventory, ...(Array.isArray(raw.inventory) ? raw.inventory : [])])];
+  return {
+    ...fallback,
+    ...raw,
+    schemaVersion: SCHEMA_VERSION,
+    inventory,
+    equipped: { ...fallback.equipped, ...(raw.equipped || {}) },
+    settings: { ...fallback.settings, ...(raw.settings || {}) }
+  };
+}
+
 export function loadProfile() {
   const fallback = defaultProfile();
   try {
     const stored = parseOrFallback(localStorage.getItem(STORAGE_KEY), fallback);
     if (stored.schemaVersion !== SCHEMA_VERSION) return migrateProfile(stored);
-    return { ...fallback, ...stored, settings: { ...fallback.settings, ...(stored.settings || {}) } };
+    return normalizeProfile(fallback, stored);
   } catch {
     return fallback;
   }
@@ -56,14 +68,16 @@ export function saveProfile(profile) {
 }
 
 function migrateProfile(oldData) {
-  const fresh = defaultProfile();
-  return { ...fresh, ...oldData, schemaVersion: SCHEMA_VERSION, settings: { ...fresh.settings, ...(oldData.settings || {}) } };
+  return normalizeProfile(defaultProfile(), oldData || {});
 }
 
-export function saveCurrentGame(game) {
+export function saveCurrentGame(game, session = null) {
   try {
-    if (!game) localStorage.removeItem(`${STORAGE_KEY}.game`);
-    else localStorage.setItem(`${STORAGE_KEY}.game`, JSON.stringify(game));
+    if (!game) {
+      localStorage.removeItem(`${STORAGE_KEY}.game`);
+    } else {
+      localStorage.setItem(`${STORAGE_KEY}.game`, JSON.stringify({ game, session }));
+    }
     return true;
   } catch (error) {
     console.error('Unable to save current game:', error);
@@ -75,8 +89,10 @@ export function loadCurrentGame() {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEY}.game`);
     if (!raw) return null;
-    const game = JSON.parse(raw);
-    return game?.status === 'playing' ? game : null;
+    const parsed = JSON.parse(raw);
+    const game = parsed?.game && parsed.game.players ? parsed.game : parsed;
+    if (game?.status !== 'playing') return null;
+    return { game, session: parsed?.game ? parsed.session || null : null };
   } catch {
     return null;
   }

@@ -6,6 +6,7 @@ import {
   scoreRound, getPipCount
 } from '../js/core/domino-engine.js';
 import { chooseAIMove, createAIView } from '../js/ai/ai-engine.js';
+import { defaultProfile } from '../js/systems/storage.js';
 
 function seeded(seed = 123456) {
   let value = seed >>> 0;
@@ -198,4 +199,45 @@ test('AI-vs-AI match simulations complete without illegal moves', () => {
 
 test('pip count is the sum of both ends of every tile', () => {
   assert.equal(getPipCount([{ id: '2-5', a: 2, b: 5 }, { id: '0-0', a: 0, b: 0 }]), 7);
+});
+
+test('passed values persist across subsequent plays and clear only when that player draws', () => {
+  const game = createGame({ playerCount: 2, drawEnabled: true, openingRule: false }, seeded(303));
+  game.board = [{ id: '6-6', a: 6, b: 6, playedBy: 1 }];
+  game.boneyard = [];
+  game.currentPlayer = 0;
+  game.players[0].hand = [{ id: '0-1', a: 0, b: 1 }];
+  game.players[1].hand = [{ id: '2-6', a: 2, b: 6 }, { id: '3-4', a: 3, b: 4 }];
+  assert.equal(passTurn(game, 0).ok, true);
+  assert.deepEqual(game.passedValuesByPlayer.p0, [6]);
+  assert.equal(applyMove(game, 1, { tileId: '2-6', side: 'right' }).ok, true);
+  // Opponent's move must not wipe p0's passed values
+  assert.deepEqual(game.passedValuesByPlayer.p0, [6]);
+  // Drawing clears only the drawing player's passed values
+  game.boneyard = [{ id: '5-5', a: 5, b: 5 }];
+  assert.equal(drawTile(game, 0).ok, true);
+  assert.equal(game.passedValuesByPlayer.p0, undefined);
+});
+
+test('AI rewards leaving an endpoint that an opponent previously passed on', () => {
+  const state = {
+    players: [
+      { id: 'p0', team: null, hand: [{ id: '2-5', a: 2, b: 5 }, { id: '2-4', a: 2, b: 4 }, { id: '0-1', a: 0, b: 1 }] },
+      { id: 'p1', team: null, hand: [{ id: '0-0', a: 0, b: 0 }] }
+    ],
+    board: [{ id: '1-2', a: 1, b: 2, playedBy: 1 }],
+    openingPending: false,
+    openingTileId: null,
+    passedValuesByPlayer: { p1: [4] }
+  };
+  const view = createAIView(state, 0);
+  const move = chooseAIMove(view, 'expert', () => 0);
+  assert.equal(move.tileId, '2-4');
+});
+
+test('default profile inventory includes all default equipped items', () => {
+  const profile = defaultProfile();
+  Object.values(profile.equipped).forEach((itemId) => {
+    assert.equal(profile.inventory.includes(itemId), true, `Missing default equipped item: ${itemId}`);
+  });
 });

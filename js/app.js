@@ -49,14 +49,34 @@ let aiTimer = null;
 let roundRecordedFor = null;
 let isPaused = false;
 
+function applyAppearance() {
+  document.body.dataset.table = profile.equipped?.table || 'table-emerald';
+  document.body.dataset.tiles = profile.equipped?.tiles || 'tiles-ivory';
+  const disableAnimations = profile.settings.animations === false || Boolean(profile.settings.reducedMotion);
+  document.body.classList.toggle('no-animations', disableAnimations);
+}
+
 setLanguage(profile.settings.language || 'fr');
 translatePage();
+applyAppearance();
+
+// Reflow the visible domino chain when the viewport or device orientation changes.
+let boardResizeFrame = 0;
+window.addEventListener('resize', () => {
+  if (!game || currentScreen !== 'game') return;
+  cancelAnimationFrame(boardResizeFrame);
+  boardResizeFrame = requestAnimationFrame(() => renderBoard());
+}, { passive: true });
+window.addEventListener('orientationchange', () => {
+  if (!game || currentScreen !== 'game') return;
+  setTimeout(() => renderBoard(), 180);
+}, { passive: true });
 
 function showScreen(name) {
   if (name !== 'game' && currentScreen === 'game' && game?.status === 'playing') {
     isPaused = true;
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-    saveCurrentGame(game);
+    saveCurrentGame(game, gameSession);
   }
   if (name === 'game' && game?.status === 'playing') isPaused = false;
   currentScreen = name;
@@ -68,7 +88,8 @@ function showScreen(name) {
   if (name === 'shop') renderShop();
   if (name === 'settings') renderSettings();
   if (name === 'rules') translatePage($('#screen-rules'));
-  window.scrollTo({ top: 0, behavior: profile.settings.reducedMotion ? 'auto' : 'smooth' });
+  const disableAnimations = profile.settings.animations === false || Boolean(profile.settings.reducedMotion);
+  window.scrollTo({ top: 0, behavior: disableAnimations ? 'auto' : 'smooth' });
 }
 
 function showModal(content, extraClass = '') {
@@ -114,7 +135,7 @@ function renderHome() {
   ensureDaily();
   const count = Math.min(profile.daily.completed, 1);
   $('#daily-progress-bar').style.width = `${count * 100}%`;
-  $('#daily-progress-text').textContent = `${count} / 1 partie terminée`;
+  $('#daily-progress-text').textContent = `${count} / 1 ${t('dailyProgressSuffix')}`;
   let resume = $('.resume-game-button');
   const saved = loadCurrentGame();
   if (saved && !resume) {
@@ -123,6 +144,8 @@ function renderHome() {
     button.dataset.action = 'resume-game';
     button.textContent = `↻ ${t('continueGame')}`;
     $('.hero-actions').append(button);
+  } else if (saved && resume) {
+    resume.textContent = `↻ ${t('continueGame')}`;
   } else if (!saved && resume) resume.remove();
 }
 
@@ -140,7 +163,7 @@ function renderProfile() {
   $('#profile-stats').innerHTML = cards.map(([label, value, hint]) => `<div class="stat-card"><small>${safeText(label)}</small><strong>${safeText(value)}</strong><span>${safeText(hint)}</span></div>`).join('');
   $('#achievement-grid').innerHTML = ACHIEVEMENTS.map(([id, title, desc, icon]) => {
     const unlocked = profile.achievements.includes(id);
-    return `<div class="achievement-card ${unlocked ? 'unlocked' : ''}"><div class="achievement-icon">${unlocked ? icon : '◇'}</div><strong>${safeText(title)}</strong><small>${unlocked ? 'Débloqué' : t('locked')}</small><p>${safeText(desc)}</p></div>`;
+    return `<div class="achievement-card ${unlocked ? 'unlocked' : ''}"><div class="achievement-icon">${unlocked ? icon : '◇'}</div><strong>${safeText(title)}</strong><small>${unlocked ? t('unlocked') : t('locked')}</small><p>${safeText(desc)}</p></div>`;
   }).join('');
 }
 
@@ -171,9 +194,9 @@ function renderShop() {
   $('#shop-grid').innerHTML = SHOP_ITEMS.map((item) => {
     const owned = profile.inventory.includes(item.id);
     const equipped = Object.values(profile.equipped).includes(item.id);
-    const actionText = equipped ? 'Équipé' : owned ? t('equip') : t('buy');
+    const actionText = equipped ? t('equipped') : owned ? t('equip') : t('buy');
     const action = equipped ? '' : owned ? 'equip-item' : 'buy-item';
-    return `<article class="shop-item"><div class="shop-preview">${item.type === 'table' ? `<span class="shop-table-preview ${item.id}">▱</span>` : item.icon}</div><div class="shop-item-copy"><strong>${safeText(item.name)}</strong><small>${safeText(item.desc)}</small><div class="shop-item-footer"><span class="shop-price">${item.price === 0 ? 'GRATUIT' : `${item.price} ✦`}</span><button class="button ${equipped ? 'button-outline' : 'button-gold'}" ${action ? `data-action="${action}" data-item="${item.id}"` : 'disabled'}>${safeText(actionText)}</button></div></div></article>`;
+    return `<article class="shop-item"><div class="shop-preview">${item.type === 'table' ? `<span class="shop-table-preview ${item.id}">▱</span>` : item.icon}</div><div class="shop-item-copy"><strong>${safeText(item.name)}</strong><small>${safeText(item.desc)}</small><div class="shop-item-footer"><span class="shop-price">${item.price === 0 ? t('free') : `${item.price} ✦`}</span><button class="button ${equipped ? 'button-outline' : 'button-gold'}" ${action ? `data-action="${action}" data-item="${item.id}"` : 'disabled'}>${safeText(actionText)}</button></div></div></article>`;
   }).join('');
 }
 
@@ -219,19 +242,41 @@ function renderSeats() {
   });
 }
 
+function getBoardColumns(chain) {
+  const probe = document.createElement('button');
+  probe.className = 'domino board-domino';
+  probe.style.visibility = 'hidden';
+  probe.style.position = 'absolute';
+  chain.append(probe);
+  const tileWidth = probe.getBoundingClientRect().width || 64;
+  probe.remove();
+  const styles = getComputedStyle(chain);
+  const gap = Number.parseFloat(styles.getPropertyValue('--board-gap')) || 6;
+  const available = Math.max(1, chain.clientWidth);
+  return Math.max(1, Math.floor((available + gap) / (tileWidth + gap)));
+}
+
 function renderBoard() {
   const chain = $('#board-chain');
   if (!game.board.length) {
-    chain.innerHTML = `<div class="empty-board"><span class="empty-board-icon">✦</span><strong>LA TABLE ROYALE</strong><small>Le premier domino ouvre la partie</small></div>`;
+    chain.innerHTML = `<div class="empty-board"><span class="empty-board-icon">✦</span><strong>LA TABLE ROYALE</strong><small>${safeText(t('emptyBoardHint'))}</small></div>`;
     $('#left-end').textContent = '—'; $('#right-end').textContent = '—';
   } else {
-    chain.innerHTML = game.board.map((tile) => dominoMarkup(tile, { board: true, disabled: true })).join('');
+    const columns = getBoardColumns(chain);
+    chain.style.setProperty('--board-columns', columns);
+    const rows = [];
+    for (let index = 0; index < game.board.length; index += columns) {
+      const rowTiles = game.board.slice(index, index + columns);
+      const rowIndex = rows.length;
+      const markup = rowTiles.map((tile) => dominoMarkup(tile, { board: true, disabled: true })).join('');
+      rows.push(`<div class="board-row ${rowIndex % 2 ? 'board-row-reverse' : ''}" role="group" aria-label="${safeText(t('rowLabel'))} ${rowIndex + 1}">${markup}</div>`);
+    }
+    chain.innerHTML = rows.join('');
     const ends = getEndpoints(game.board);
     $('#left-end').textContent = ends.left; $('#right-end').textContent = ends.right;
-    if (game.board.length > 10) chain.scrollLeft = chain.scrollWidth;
   }
-  $('#board-piece-count').textContent = `${game.board.length} DOMINOS`;
-  $('#boneyard-count').textContent = `${game.boneyard.length} dans la pioche`;
+  $('#board-piece-count').textContent = `${game.board.length} ${t('dominoes')}`;
+  $('#boneyard-count').textContent = `${game.boneyard.length} ${t('inBoneyard')}`;
 }
 
 function renderHand() {
@@ -246,13 +291,13 @@ function renderHand() {
   const legalMoves = isInteractive && !handoffPending ? currentMoveOptions(visiblePlayerIndex) : [];
   if (selectedTileId && !visiblePlayer.hand.some((tile) => tile.id === selectedTileId)) selectedTileId = null;
   $('#hand-player-name').textContent = visiblePlayer.name;
-  $('#hand-count').textContent = handoffPending ? '—' : `${visiblePlayer.hand.length} PIÈCES`;
+  $('#hand-count').textContent = handoffPending ? '—' : `${visiblePlayer.hand.length} ${t('tiles').toUpperCase()}`;
   $('#player-hand').innerHTML = handoffPending
-    ? `<span class="move-hint">${t('handoffTitle')}</span>`
+    ? `<span class="move-hint">${safeText(t('handoffTitle'))}</span>`
     : visiblePlayer.hand.map((tile) => {
         const legal = legalMoves.some((move) => move.tileId === tile.id);
         return dominoMarkup(tile, { selected: tile.id === selectedTileId, legal, disabled: !isInteractive });
-      }).join('') || `<span class="move-hint">Aucune pièce dans la main</span>`;
+      }).join('') || `<span class="move-hint">${safeText(t('noTilesInHand'))}</span>`;
   const selected = visiblePlayer.hand.find((tile) => tile.id === selectedTileId);
   $('#selected-tile-label').textContent = selected ? `${selected.a} – ${selected.b}` : '—';
   renderMoveButtons(visiblePlayerIndex, isInteractive, legalMoves);
@@ -271,16 +316,16 @@ function renderMoveButtons(playerIndex, interactive, legalMoves) {
     return;
   }
   if (!selectedTileId) {
-    container.innerHTML = `<span class="move-hint">Sélectionnez un domino pour le poser</span>`;
+    container.innerHTML = `<span class="move-hint">${safeText(t('selectDominoHint'))}</span>`;
     return;
   }
   const selectedMoves = legalMoves.filter((move) => move.tileId === selectedTileId);
   if (!selectedMoves.length) {
-    container.innerHTML = `<span class="move-hint">Ce domino ne peut pas être posé</span>`;
+    container.innerHTML = `<span class="move-hint">${safeText(t('cannotPlayTile'))}</span>`;
     return;
   }
   container.innerHTML = selectedMoves.map((move) => {
-    const label = move.side === 'center' ? 'Poser le premier domino' : move.side === 'left' ? `← ${t('playLeft')}` : `${t('playRight')} →`;
+    const label = move.side === 'center' ? t('placeFirstDomino') : move.side === 'left' ? `← ${t('playLeft')}` : `${t('playRight')} →`;
     return `<button class="button button-gold" data-action="play-move" data-side="${move.side}" data-tile-id="${move.tileId}">${safeText(label)}</button>`;
   }).join('');
 }
@@ -288,12 +333,12 @@ function renderMoveButtons(playerIndex, interactive, legalMoves) {
 function renderGame() {
   if (!game) return;
   $('#game-mode-title').textContent = ({ duel: 'ROYAL DUEL', team: 'TEAM 2 VS 2', tournament: 'ROYAL TOURNAMENT', survival: 'SURVIVAL MODE', passplay: 'PASS & PLAY' })[game.config.mode] || 'DOMINO ROYAL';
-  $('#game-round-label').textContent = `MANCHE ${game.round}`;
+  $('#game-round-label').textContent = `${t('roundLabel')} ${game.round}`;
   $('#target-score-label').textContent = `${t('targetScore')} : ${game.config.targetScore}`;
   const active = game.players[game.currentPlayer];
   $('#game-status-message').textContent = game.status === 'roundOver' ? t('roundOver') : active.type === 'ai' ? `${active.name} — ${t('thinking')}` : active.name === profile.playerName || active.id === 'p0' ? t('yourTurn') : `${active.name} — ${t('yourTurn')}`;
   renderSeats(); renderBoard(); renderHand();
-  saveCurrentGame(game);
+  saveCurrentGame(game, gameSession);
   if (game.status === 'roundOver') handleRoundFinished();
   else if (!isPaused && active.type === 'ai') scheduleAITurn();
   else if (!isPaused && game.config.mode === 'passplay' && active.type === 'human') maybeShowHandoff();
@@ -304,7 +349,7 @@ function maybeShowHandoff() {
   const token = `${game.moves.length}:${game.currentPlayer}`;
   if (handoffTokenShown !== token) {
     handoffTokenShown = token;
-    showModal(`<div class="handoff-modal"><div class="handoff-icon">⇄</div><div class="eyebrow">PASS & PLAY</div><h2>${t('handoffTitle')}</h2><p>${t('handoffText')}</p><h3>${safeText(player.name)}</h3><div class="modal-actions"><button class="button button-gold" data-action="handoff-ready">${t('ready')} →</button></div></div>`, 'handoff-modal-shell');
+    showModal(`<div class="handoff-modal"><div class="handoff-icon">⇄</div><div class="eyebrow">PASS & PLAY</div><h2 id="modal-title">${safeText(t('handoffTitle'))}</h2><p>${safeText(t('handoffText'))}</p><h3>${safeText(player.name)}</h3><div class="modal-actions"><button class="button button-gold" data-action="handoff-ready">${safeText(t('ready'))} →</button></div></div>`, 'handoff-modal-shell');
   }
 }
 
@@ -344,23 +389,32 @@ function scheduleAITurn() {
 
 function afterGameAction() {
   try { assertGameInvariants(game); } catch (error) { console.error(error); toast(`Erreur moteur : ${error.message}`); }
-  saveCurrentGame(game);
+  saveCurrentGame(game, gameSession);
   renderGame();
 }
 
 function openSetup(mode) {
   const isPass = mode === 'passplay';
-  const playerCount = mode === 'team' || (isPass && false) ? 4 : 2;
+  const playerCount = mode === 'team' ? 4 : 2;
   const defaultTarget = mode === 'tournament' ? 60 : mode === 'survival' ? 60 : 100;
-  const html = `<div class="eyebrow">CONFIGURATION DE PARTIE</div><h2>${safeText(({ duel: t('duel'), team: t('teamMode'), tournament: t('tournament'), survival: t('survival'), passplay: t('passPlay') })[mode] || t('quickGame'))}</h2><p>Personnalisez les règles avant de rejoindre la table.</p>
-    <div class="form-row"><label>${t('difficulty')}</label><select id="setup-difficulty"><option value="beginner">${t('beginner')}</option><option value="intermediate" selected>${t('intermediate')}</option><option value="expert">${t('expert')}</option></select></div>
-    <div class="form-row"><label>${t('targetScore')}</label><select id="setup-target"><option value="50">50</option><option value="100" ${defaultTarget === 100 ? 'selected' : ''}>100</option><option value="150" ${defaultTarget === 150 ? 'selected' : ''}>150</option><option value="200" ${defaultTarget === 200 ? 'selected' : ''}>200</option></select></div>
-    ${isPass ? `<div class="form-row"><label>Nombre de joueurs locaux</label><select id="setup-players"><option value="2">2 joueurs</option><option value="4">4 joueurs</option></select></div>` : ''}
-    <div class="form-row"><label><input type="checkbox" id="setup-draw" ${playerCount === 2 ? 'checked' : ''}> ${t('drawEnabled')}</label></div>
-    <div class="form-row"><label><input type="checkbox" id="setup-opening" checked> ${t('classicRules')}</label></div>
-    <div class="form-row"><label>${t('mode')}</label><div class="setup-note">${mode === 'team' ? t('teamDesc') : mode === 'passplay' ? t('passPlayDesc') : t('privacy')}</div></div>
-    <div class="modal-actions"><button class="button button-outline" data-action="close-modal">${t('close')}</button><button class="button button-gold" data-action="confirm-start" data-mode="${mode}">${t('startGame')} →</button></div>`;
+  const html = `<div class="eyebrow">CONFIGURATION DE PARTIE</div><h2 id="modal-title">${safeText(({ duel: t('duel'), team: t('teamMode'), tournament: t('tournament'), survival: t('survival'), passplay: t('passPlay') })[mode] || t('quickGame'))}</h2><p>${safeText(t('setupSubtitle'))}</p>
+    ${!isPass ? `<div class="form-row"><label>${safeText(t('difficulty'))}</label><select id="setup-difficulty"><option value="beginner">${safeText(t('beginner'))}</option><option value="intermediate" selected>${safeText(t('intermediate'))}</option><option value="expert">${safeText(t('expert'))}</option></select></div>` : ''}
+    <div class="form-row"><label>${safeText(t('targetScore'))}</label><select id="setup-target"><option value="50">50</option><option value="100" ${defaultTarget === 100 ? 'selected' : ''}>100</option><option value="150" ${defaultTarget === 150 ? 'selected' : ''}>150</option><option value="200" ${defaultTarget === 200 ? 'selected' : ''}>200</option></select></div>
+    ${isPass ? `<div class="form-row"><label>${safeText(t('localPlayers'))}</label><select id="setup-players"><option value="2">2</option><option value="4">4</option></select></div>` : ''}
+    <div class="form-row"><label><input type="checkbox" id="setup-draw" ${playerCount === 2 ? 'checked' : ''} ${playerCount === 4 ? 'disabled' : ''}> ${safeText(t('drawEnabled'))}</label></div>
+    <div class="form-row"><label><input type="checkbox" id="setup-opening" checked> ${safeText(t('classicRules'))}</label></div>
+    <div class="form-row"><label>${safeText(t('mode'))}</label><div class="setup-note">${safeText(mode === 'team' ? t('teamDesc') : mode === 'passplay' ? t('passPlayDesc') : t('privacy'))}</div></div>
+    <div class="modal-actions"><button class="button button-outline" data-action="close-modal">${safeText(t('close'))}</button><button class="button button-gold" data-action="confirm-start" data-mode="${mode}">${safeText(t('startGame'))} →</button></div>`;
   showModal(html);
+  const playersSelect = $('#setup-players');
+  if (playersSelect) {
+    playersSelect.addEventListener('change', () => {
+      const drawInput = $('#setup-draw');
+      const isFour = Number(playersSelect.value) === 4;
+      drawInput.disabled = isFour;
+      drawInput.checked = !isFour;
+    });
+  }
 }
 
 function buildPlayers(mode, playerCount, difficulty) {
@@ -390,8 +444,9 @@ function startGame(mode, options = {}) {
     round: 1
   };
   game = createGame(config);
+  const initialScores = mode === 'team' ? { A: 0, B: 0 } : Object.fromEntries(players.map((_, index) => [index, 0]));
   gameSession = {
-    mode, config, scores: mode === 'team' ? { A: 0, B: 0 } : { 0: 0, 1: 0 },
+    mode, config, scores: initialScores,
     survivalLives: 3, tournamentMatch: 1, tournamentWins: 0, roundsPlayed: 0,
     startedAt: Date.now(), finished: false
   };
@@ -406,11 +461,14 @@ function startGame(mode, options = {}) {
 
 function resumeGame() {
   const saved = loadCurrentGame();
-  if (!saved) return;
-  if (aiTimer) clearTimeout(aiTimer);
-  game = saved;
+  if (!saved?.game) return;
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+  game = saved.game;
   const mode = game.config.mode || 'duel';
-  gameSession = { mode, config: { ...game.config, players: game.players.map(({ hand, ...player }) => player) }, scores: mode === 'team' ? { A: 0, B: 0 } : { 0: 0, 1: 0 }, survivalLives: 3, tournamentMatch: 1, tournamentWins: 0, roundsPlayed: 0, startedAt: Date.now(), finished: false, resumed: true };
+  const fallbackScores = mode === 'team' ? { A: 0, B: 0 } : Object.fromEntries(game.players.map((_, index) => [index, 0]));
+  gameSession = saved.session
+    ? { ...saved.session, resumed: true }
+    : { mode, config: { ...game.config, players: game.players.map(({ hand, ...player }) => player) }, scores: fallbackScores, survivalLives: 3, tournamentMatch: 1, tournamentWins: 0, roundsPlayed: 0, startedAt: Date.now(), finished: false, resumed: true };
   selectedTileId = null; isPaused = false;
   closeModal(); showScreen('game'); renderGame();
 }
@@ -420,7 +478,7 @@ function humanMove(tileId, side) {
   const playerIndex = game.currentPlayer;
   if (game.players[playerIndex].type !== 'human') return;
   const result = applyMove(game, playerIndex, { tileId, side });
-  if (!result.ok) { toast('Coup non autorisé.'); return; }
+  if (!result.ok) { toast(t('illegalMove')); return; }
   selectedTileId = null;
   audio.play('tile');
   afterGameAction();
@@ -459,52 +517,58 @@ function getScoreKey(result) {
 function handleRoundFinished() {
   if (!game || roundRecordedFor === game.id) return;
   roundRecordedFor = game.id;
-  gameSession ||= { mode: game.config.mode, scores: game.config.mode === 'team' ? { A: 0, B: 0 } : { 0: 0, 1: 0 }, survivalLives: 3, tournamentMatch: 1, tournamentWins: 0, roundsPlayed: 0 };
+  const fallbackScores = game.config.mode === 'team' ? { A: 0, B: 0 } : Object.fromEntries(game.players.map((_, index) => [index, 0]));
+  gameSession ||= { mode: game.config.mode, scores: fallbackScores, survivalLives: 3, tournamentMatch: 1, tournamentWins: 0, roundsPlayed: 0 };
   const result = game.roundResult;
+  const mode = gameSession.mode;
+  const isPassPlay = mode === 'passplay';
   const won = getRoundWinnerForProfile(result);
   const tied = result.tied;
   const scoreKey = getScoreKey(result);
   if (!tied && gameSession.scores[scoreKey] !== undefined) gameSession.scores[scoreKey] += result.points;
   gameSession.roundsPlayed += 1;
   const humanTilesPlayed = game.moves.filter((move) => move.type === 'play' && move.playerIndex === 0).length;
-  const reward = recordRound(profile, { won, tied, points: result.points, mode: gameSession.mode, tilesPlayed: humanTilesPlayed });
-  if (profile.daily?.date === new Date().toISOString().slice(0, 10)) profile.daily.completed = Math.min(1, (profile.daily.completed || 0) + 1);
-  saveProfile(profile);
-  if (won) audio.play('win'); else if (!tied) audio.play('lose');
+  let reward = { reward: 0, xp: 0, unlocked: [] };
+  if (!isPassPlay) {
+    reward = recordRound(profile, { won, tied, points: result.points, mode, tilesPlayed: humanTilesPlayed });
+    if (profile.daily?.date === new Date().toISOString().slice(0, 10)) profile.daily.completed = Math.min(1, (profile.daily.completed || 0) + 1);
+    saveProfile(profile);
+  }
+  if (isPassPlay ? !tied : won) audio.play('win'); else if (!tied) audio.play('lose');
   else audio.play('pass');
   if (reward.unlocked.length) toast(`${t('congratulations')} : ${reward.unlocked.map((id) => ACHIEVEMENTS.find((item) => item[0] === id)?.[1] || id).join(', ')}`);
-  const mode = gameSession.mode;
   let seriesFinished = false;
   let nextLabel = t('nextRound');
   let subStatus = '';
   if (mode === 'survival') {
     if (!won && !tied) gameSession.survivalLives -= 1;
-    if (gameSession.survivalLives <= 0) { seriesFinished = true; subStatus = 'Toutes vos vies ont été utilisées.'; }
-    else subStatus = `Vies restantes : ${gameSession.survivalLives} / 3`;
+    if (gameSession.survivalLives <= 0) { seriesFinished = true; subStatus = t('survivalOver'); }
+    else subStatus = `${t('livesRemaining')} : ${gameSession.survivalLives} / 3`;
   } else if (mode === 'tournament') {
     if (won) gameSession.tournamentWins += 1;
-    if (!won || gameSession.tournamentMatch >= 3) { seriesFinished = true; subStatus = won ? 'Tournoi terminé.' : 'Votre parcours dans le tournoi s’arrête ici.'; }
-    else { nextLabel = `Match ${gameSession.tournamentMatch + 1} / 3`; subStatus = `Victoire ${gameSession.tournamentWins} / 3`; }
+    if (!won || gameSession.tournamentMatch >= 3) { seriesFinished = true; subStatus = won ? t('tournamentWon') : t('tournamentLost'); }
+    else { nextLabel = `Match ${gameSession.tournamentMatch + 1} / 3`; subStatus = `${t('wins')} : ${gameSession.tournamentWins} / 3`; }
   } else if (mode === 'duel' || mode === 'team') {
     const target = game.config.targetScore;
     const humanScore = mode === 'team' ? gameSession.scores.A : gameSession.scores[0];
     const otherScore = mode === 'team' ? gameSession.scores.B : gameSession.scores[1];
     seriesFinished = humanScore >= target || otherScore >= target;
     subStatus = `${t('score')} : ${humanScore} – ${otherScore}`;
-  } else if (mode === 'passplay') {
+  } else if (isPassPlay) {
     seriesFinished = true;
-    subStatus = 'Manche locale terminée.';
+    subStatus = t('passPlayFinished');
   }
   gameSession.finished = seriesFinished;
-  const winnerLabel = tied ? t('drawGame') : won ? t('youWin') : t('youLose');
-  const emblem = tied ? '◇' : won ? '♛' : '♟';
+  const passPlayWinner = !tied && result.winnerPlayer !== null && game.players[result.winnerPlayer] ? game.players[result.winnerPlayer].name : null;
+  const winnerLabel = tied ? t('drawGame') : isPassPlay && passPlayWinner ? `${passPlayWinner} — ${t('youWin')}` : won ? t('youWin') : t('youLose');
+  const emblem = tied ? '◇' : (isPassPlay || won) ? '♛' : '♟';
   const pointsText = `${result.points} <small>POINTS</small>`;
   const scoreLine = mode === 'team' ? `${gameSession.scores.A} — ${gameSession.scores.B}` : mode === 'duel' ? `${gameSession.scores[0]} — ${gameSession.scores[1]}` : `${result.points}`;
   let buttons = '';
   if (!seriesFinished) buttons = `<button class="button button-gold" data-action="next-round">${safeText(nextLabel)} →</button>`;
-  else buttons = `<button class="button button-gold" data-action="new-game">${t('newGame')} ↻</button>`;
+  else buttons = `<button class="button button-gold" data-action="new-game">${safeText(t('newGame'))} ↻</button>`;
   const title = seriesFinished && mode === 'tournament' && won ? 'CHAMPION ROYAL' : winnerLabel;
-  showModal(`<div class="round-result"><div class="result-emblem">${emblem}</div><div class="eyebrow">${t('roundOver')}</div><h2>${safeText(title)}</h2><p>${result.blocked ? t('blockedGame') : won ? 'Votre stratégie a fait la différence.' : tied ? 'Aucun joueur ne prend l’avantage.' : 'La prochaine manche est une nouvelle occasion.'}</p><div class="result-score">${pointsText}</div><div class="result-breakdown"><div><small>${t('score')} / ${t('teamA')}</small><strong>${safeText(scoreLine)}</strong></div><div><small>${t('coins')} / XP</small><strong>+${reward.reward} ✦</strong></div></div><p>${safeText(subStatus)}</p><div class="modal-actions"><button class="button button-outline" data-action="home">${t('backHome')}</button>${buttons}</div></div>`);
+  showModal(`<div class="round-result"><div class="result-emblem">${emblem}</div><div class="eyebrow">${safeText(t('roundOver'))}</div><h2 id="modal-title">${safeText(title)}</h2><p>${safeText(result.blocked ? t('blockedGame') : tied ? t('drawGame') : (isPassPlay || won) ? t('youWin') : t('youLose'))}</p><div class="result-score">${pointsText}</div><div class="result-breakdown"><div><small>${safeText(t('score'))}</small><strong>${safeText(scoreLine)}</strong></div><div><small>${safeText(t('coins'))} / XP</small><strong>+${reward.reward} ✦</strong></div></div><p>${safeText(subStatus)}</p><div class="modal-actions"><button class="button button-outline" data-action="home">${safeText(t('backHome'))}</button>${buttons}</div></div>`);
   renderHome();
 }
 
@@ -519,7 +583,7 @@ function nextRound() {
     players = buildPlayers('tournament', 2, difficulty);
   }
   if (mode === 'survival') {
-    const level = Math.min(3, Math.floor(gameSession.roundsPlayed / 2));
+    const level = Math.min(2, Math.floor(gameSession.roundsPlayed / 2));
     difficulty = ['beginner', 'intermediate', 'expert'][level];
     players = buildPlayers('survival', 2, difficulty);
   }
@@ -547,6 +611,7 @@ function equipItem(itemId, persist = true) {
   if (item.type === 'avatar') {
     profile.avatar = itemId === 'avatar-lion' ? '🦁' : itemId === 'avatar-star' ? '✦' : '👑';
   }
+  applyAppearance();
   if (persist) saveProfile(profile);
   renderShop(); updateHeader();
 }
@@ -555,16 +620,18 @@ function saveSettings() {
   profile.settings.language = $('#setting-language').value;
   profile.settings.sound = $('#setting-sound').checked;
   profile.settings.animations = $('#setting-animations').checked;
+  profile.settings.reducedMotion = !profile.settings.animations;
   audio.setEnabled(profile.settings.sound);
+  applyAppearance();
   saveProfile(profile);
   setLanguage(profile.settings.language);
   translatePage();
   showScreen('settings');
-  toast('Paramètres enregistrés.');
+  toast(t('settingsSaved'));
 }
 
 function openEditName() {
-  showModal(`<div class="eyebrow">ROYAL PROFILE</div><h2>${t('editName')}</h2><div class="form-row"><label>${t('name')}</label><input id="new-player-name" maxlength="18" value="${safeText(profile.playerName)}"></div><div class="modal-actions"><button class="button button-outline" data-action="close-modal">${t('close')}</button><button class="button button-gold" data-action="save-name">${t('save')}</button></div>`);
+  showModal(`<div class="eyebrow">ROYAL PROFILE</div><h2 id="modal-title">${safeText(t('editName'))}</h2><div class="form-row"><label>${safeText(t('name'))}</label><input id="new-player-name" maxlength="18" value="${safeText(profile.playerName)}"></div><div class="modal-actions"><button class="button button-outline" data-action="close-modal">${safeText(t('close'))}</button><button class="button button-gold" data-action="save-name">${safeText(t('save'))}</button></div>`);
 }
 
 function handleAction(action, target) {
@@ -579,8 +646,8 @@ function handleAction(action, target) {
     case 'start-mode': openSetup(target.dataset.mode); break;
     case 'confirm-start': {
       const mode = target.dataset.mode;
-      const playerCount = mode === 'passplay' ? Number($('#setup-players').value) : mode === 'team' ? 4 : 2;
-      startGame(mode, { difficulty: $('#setup-difficulty').value, targetScore: Number($('#setup-target').value), playerCount, drawEnabled: playerCount === 2 && $('#setup-draw').checked, openingRule: $('#setup-opening').checked });
+      const playerCount = mode === 'passplay' ? Number($('#setup-players')?.value || 2) : mode === 'team' ? 4 : 2;
+      startGame(mode, { difficulty: $('#setup-difficulty')?.value || 'intermediate', targetScore: Number($('#setup-target').value), playerCount, drawEnabled: playerCount === 2 && $('#setup-draw').checked, openingRule: $('#setup-opening').checked });
       break;
     }
     case 'resume-game': resumeGame(); break;
@@ -593,8 +660,8 @@ function handleAction(action, target) {
       const mode = gameSession?.mode || 'duel';
       closeModal(); openSetup(mode); break;
     }
-    case 'quit-game': showModal(`<div class="eyebrow">DOMINO ROYAL</div><h2>${t('quit')}</h2><p>${t('confirmQuit')}</p><div class="modal-actions"><button class="button button-outline" data-action="close-modal">${t('close')}</button><button class="button button-gold" data-action="confirm-quit">${t('quit')}</button></div>`); break;
-    case 'confirm-quit': if (aiTimer) clearTimeout(aiTimer); saveCurrentGame(null); game = null; closeModal(); showScreen('home'); break;
+    case 'quit-game': showModal(`<div class="eyebrow">DOMINO ROYAL</div><h2 id="modal-title">${safeText(t('quit'))}</h2><p>${safeText(t('confirmQuit'))}</p><div class="modal-actions"><button class="button button-outline" data-action="close-modal">${safeText(t('close'))}</button><button class="button button-gold" data-action="confirm-quit">${safeText(t('quit'))}</button></div>`); break;
+    case 'confirm-quit': if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } saveCurrentGame(null); game = null; gameSession = null; closeModal(); showScreen('home'); break;
     case 'save-settings': saveSettings(); break;
     case 'edit-name': openEditName(); break;
     case 'save-name': {
@@ -604,7 +671,7 @@ function handleAction(action, target) {
     }
     case 'buy-item': buyItem(target.dataset.item); break;
     case 'equip-item': equipItem(target.dataset.item); break;
-    case 'online-info': showModal(`<div class="eyebrow">ONLINE ARENA</div><h2>Multijoueur en ligne</h2><p>${t('onlineUnavailable')}</p><div class="modal-actions"><button class="button button-gold" data-action="close-modal">${t('close')}</button></div>`); break;
+    case 'online-info': showModal(`<div class="eyebrow">ONLINE ARENA</div><h2 id="modal-title">Online Arena</h2><p>${safeText(t('onlineUnavailable'))}</p><div class="modal-actions"><button class="button button-gold" data-action="close-modal">${safeText(t('close'))}</button></div>`); break;
     default: break;
   }
 }

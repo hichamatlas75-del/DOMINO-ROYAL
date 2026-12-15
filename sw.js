@@ -1,4 +1,4 @@
-const CACHE_NAME = 'domino-royal-v1.0.0';
+const CACHE_NAME = 'domino-royal-v1.1.0';
 const APP_SHELL = [
   './', './index.html', './manifest.json',
   './css/variables.css', './css/reset.css', './css/layout.css', './css/components.css', './css/game-table.css', './css/animations.css', './css/responsive.css',

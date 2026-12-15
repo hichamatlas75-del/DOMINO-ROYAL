@@ -230,7 +230,6 @@ export function applyMove(state, playerIndex, move) {
   state.openingPending = false;
   state.openingTileId = null;
   state.consecutivePasses = 0;
-  state.passedValuesByPlayer = {};
   state.moves.push({ type: 'play', playerIndex, tileId: tile.id, side: move.side, oriented, at: Date.now() });
 
   let roundResult = null;
@@ -255,6 +254,7 @@ export function drawTile(state, playerIndex = state.currentPlayer) {
   if (!canDraw(state, playerIndex)) return { ok: false, reason: 'draw-not-available', state };
   const tile = state.boneyard.pop();
   state.players[playerIndex].hand.push(tile);
+  delete state.passedValuesByPlayer[state.players[playerIndex].id];
   state.moves.push({ type: 'draw', playerIndex, tileId: tile.id, remaining: state.boneyard.length, at: Date.now() });
   return { ok: true, state, tile, canPlay: getLegalMoves(state.players[playerIndex].hand, state.board, state.openingPending ? state.openingTileId : null).length > 0 };
 }
@@ -270,7 +270,9 @@ export function canPass(state, playerIndex = state.currentPlayer) {
 export function passTurn(state, playerIndex = state.currentPlayer) {
   if (!canPass(state, playerIndex)) return { ok: false, reason: 'pass-not-available', state };
   const ends = getEndpoints(state.board);
-  state.passedValuesByPlayer[state.players[playerIndex].id] = ends ? [ends.left, ends.right] : [];
+  const playerId = state.players[playerIndex].id;
+  const previous = state.passedValuesByPlayer[playerId] || [];
+  state.passedValuesByPlayer[playerId] = ends ? [...new Set([...previous, ends.left, ends.right])] : previous;
   state.moves.push({ type: 'pass', playerIndex, at: Date.now() });
   state.consecutivePasses += 1;
 
